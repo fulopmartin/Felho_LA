@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jegyzetarchíváló Portál</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #94a3b8;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.06), transparent 35%),
+        radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.06), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .stat-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.online {
+      background: var(--success-bg);
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .status-pill.online .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .status-pill.offline {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .status-pill.offline .status-dot {
+      background: var(--danger);
+    }
+
+    /* Main Grid */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .upload-card {
+      position: sticky;
+      top: 84px;
+    }
+
+    @media (max-width: 900px) {
+      .upload-card { position: static; }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .field {
+      margin-bottom: 0.95rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    /* Drag & Drop Zone */
+    .dropzone {
+      position: relative;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 1.35rem 1rem;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 1.1rem;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone-icon {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 0.5rem;
+      color: var(--primary);
+    }
+
+    .dropzone-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .file-selected {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    .file-selected.visible { display: flex; }
+
+    .file-name {
+      font-weight: 600;
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-size {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-full { width: 100%; padding: 0.75rem; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); color: var(--text); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 0.55rem 0.85rem;
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .btn-open {
+      padding: 0.55rem 0.95rem;
+    }
+
+    /* Search */
+    .search-bar {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap input {
+      padding-left: 2.35rem;
+    }
+
+    /* Notes List */
+    .notes-list {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .note-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+
+    .note-item:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .note-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pdf-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fee2e2;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .note-info { min-width: 0; }
+
+    .note-info h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .note-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.6rem;
+      align-items: center;
+    }
+
+    .semester-chip {
+      background: var(--surface-subtle);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tag:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 3rem 1rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      z-index: 50;
+    }
+
+    .toast {
+      padding: 0.8rem 1.1rem;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      animation: slideIn 0.25s ease;
+      max-width: 340px;
+    }
+
+    .toast.success { background: #0f172a; border-left: 4px solid var(--success); }
+    .toast.error { background: #0f172a; border-left: 4px solid var(--danger); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  
+    /* Szoftverleltár ihlette sötét téma */
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b12; --surface: #15151f; --surface-subtle: #1d1b2b;
+      --primary: #a18aff; --primary-hover: #9274ff; --primary-soft: #25203e;
+      --text: #f3f1ff; --text-secondary: #aaa7bf; --muted: #89859e;
+      --border: #2b293a; --success: #34d399; --success-bg: #102a24;
+      --danger: #fb8189; --danger-bg: #2d1922;
+      --shadow-md: 0 16px 48px #0003; --radius: 18px;
+      --gradient: linear-gradient(110deg, #895af5, #387ce9);
+    }
+    body { background: radial-gradient(ellipse at 27% 32%, #23163888, transparent 43%), radial-gradient(ellipse at 82% 65%, #15264b66, transparent 45%), var(--bg); background-attachment: fixed; }
+    .navbar { background: #0b0b12e8; }
+    .navbar-inner { max-width: 1440px; padding-block: 1rem; }
+    .brand-icon { background: var(--gradient); box-shadow: 0 5px 20px #7955ed44; }
+    .brand h1 { font-size: 1.25rem; }
+    .hero { text-align: center; max-width: 1000px; margin: auto; padding: 3.2rem 1.5rem 1.5rem; }
+    .hero-kicker { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .9rem; border: 1px solid #49336b; background: #211830; border-radius: 999px; color: #b49aff; font-size: .78rem; font-weight: 600; }
+    .hero-kicker::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #a17aff; box-shadow: 0 0 12px #a17aff; }
+    .hero h2 { font-size: clamp(2.4rem, 5vw, 4.8rem); line-height: 1.1; letter-spacing: -.055em; margin: 1.35rem 0 1rem; font-weight: 800; }
+    .hero h2 span { display: block; background: var(--gradient); background-clip: text; -webkit-background-clip: text; color: transparent; }
+    .hero p { color: var(--text-secondary); max-width: 650px; margin: auto; font-size: 1rem; }
+    .main { max-width: 1240px; padding-top: 2rem; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+    .card { background: linear-gradient(145deg, #191824, #13131d); }
+    .card-header h2 { font-size: 1.15rem; }
+    input[type="text"], .file-selected, .note-item { background: #101019; }
+    input::placeholder { color: var(--muted); }
+    input[type="text"]:focus { box-shadow: 0 0 0 3px #895af526; }
+    .dropzone, .empty-state { background: #101019; border-color: #3a354e; }
+    .dropzone:hover, .dropzone.dragover { background: #211b36; border-color: var(--primary); }
+    button { background: var(--gradient); transition: transform .18s, filter .18s, box-shadow .18s; }
+    button:hover { background: var(--gradient); filter: brightness(1.13); box-shadow: 0 5px 18px #7955ed30; }
+    .btn-secondary { background: #15151f; }
+    .btn-secondary:hover { background: #242135; }
+    .btn-danger { background: var(--danger-bg); border-color: #57303c; }
+    .btn-danger:hover { background: #a32e45; border-color: #a32e45; }
+    .pdf-badge { background: #2d1922; color: #fb8189; border-color: #57303c; }
+    .note-item:hover { border-color: #655091; box-shadow: 0 4px 20px #7955ed15; }
+    .note-info h3 { overflow-wrap: anywhere; }
+    .status-pill.online { color: #6ee7b7; border-color: #245343; }
+    .status-pill.offline { color: #fda4af; border-color: #57303c; }
+    .toast.success, .toast.error { background: #201e30; }
+    button:focus-visible, .dropzone:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }
+    @media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } .hero { padding-top: 2rem; } }
+    @media (max-width: 520px) { .navbar-inner, .main { padding-inline: 1rem; } .card { padding: 1rem; } .search-bar { flex-wrap: wrap; } .search-input-wrap { flex-basis: 100%; } .field-row { grid-template-columns: 1fr; gap: 0; } .note-left { flex-basis: 100%; } .note-actions { width: 100%; } .note-actions button { flex: 1; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Jegyzetarchíváló Portál</h1>
+          <span>Hallgatói PDF Tudástár</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <span id="notesCount" class="stat-badge">0 jegyzet</span>
+        <span id="apiStatus" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">Ellenőrzés...</span>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-kicker">Hallgatói PDF Tudástár</div>
+    <h2>Jegyzetarchiváló <span>és Tudásbázis</span></h2>
+    <p>Tárold, rendszerezd és keresd vissza egyetemi jegyzeteidet tantárgy, félév vagy címke alapján, egyetlen modern felületen.</p>
+  </header>
+
+  <main class="main">
+    <!-- Bal oldal: Feltöltés -->
+    <section class="card upload-card">
+      <div class="card-header">
+        <h2>Új jegyzet feltöltése</h2>
+      </div>
+
+      <form id="uploadForm">
+        <div class="field">
+          <label for="title">Jegyzet címe *</label>
+          <input type="text" id="title" placeholder="Add meg a jegyzet címét" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="subject">Tantárgy *</label>
+            <input type="text" id="subject" placeholder="Tantárgy neve" required />
+          </div>
+          <div class="field">
+            <label for="semester">Félév *</label>
+            <input type="text" id="semester" value="2026/27/1" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tags">Címkék (vesszővel elválasztva)</label>
+          <input type="text" id="tags" placeholder="pl. zh, előadás, gyakorlat" />
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="pdfFile" accept=".pdf,application/pdf" required />
+          <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="dropzone-text">Húzd ide a PDF fájlt, vagy kattints</div>
+          <div class="dropzone-sub">Csak .pdf formátum támogatott</div>
+          <div class="file-selected" id="filePreview">
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </div>
+        </div>
+
+        <button type="submit" id="uploadBtn" class="btn-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Feltöltés S3-ba</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Jobb oldal: Keresés és lista -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Feltöltött jegyzetek</h2>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Keresés cím, tantárgy, félév vagy címke alapján..."
+          />
+        </div>
+        <button type="button" id="searchBtn">Keresés</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Összes</button>
+      </div>
+
+      <div id="notesList" class="notes-list">
+        <div class="empty-state">Jegyzetek betöltése...</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const API_BASE = "/api";
+
+    const apiStatusEl = document.getElementById("apiStatus");
+    const apiStatusText = document.getElementById("apiStatusText");
+    const notesCountEl = document.getElementById("notesCount");
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const pdfInput = document.getElementById("pdfFile");
+    const dropzone = document.getElementById("dropzone");
+    const filePreview = document.getElementById("filePreview");
+    const fileNameEl = document.getElementById("fileName");
+    const fileSizeEl = document.getElementById("fileSize");
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const notesList = document.getElementById("notesList");
+    const toastContainer = document.getElementById("toastContainer");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    function updateFilePreview() {
+      const file = pdfInput.files[0];
+      if (file) {
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = formatSize(file.size);
+        filePreview.classList.add("visible");
+      } else {
+        filePreview.classList.remove("visible");
+      }
+    }
+
+    pdfInput.addEventListener("change", updateFilePreview);
+    ["dragenter", "dragover"].forEach((evt) =>
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      })
+    );
+    ["dragleave", "drop"].forEach((evt) =>
+      dropzone.addEventListener(evt, () => dropzone.classList.remove("dragover"))
+    );
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        if (res.ok) {
+          apiStatusText.textContent = "Backend online";
+          apiStatusEl.classList.add("online");
+          apiStatusEl.classList.remove("offline");
+          return;
+        }
+      } catch (_) {}
+      apiStatusText.textContent = "Backend offline";
+      apiStatusEl.classList.add("offline");
+    }
+
+    function filterByTag(tag) {
+      searchInput.value = tag;
+      loadNotes(tag);
+    }
+
+    async function loadNotes(query = "") {
+      notesList.innerHTML = '<div class="empty-state">Jegyzetek betöltése...</div>';
+      try {
+        const url = query
+          ? `${API_BASE}/notes?q=${encodeURIComponent(query)}`
+          : `${API_BASE}/notes`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Nem sikerült lekérni a jegyzeteket.");
+
+        const data = await res.json();
+        const notes = data.notes || [];
+        notesCountEl.textContent = `${notes.length} jegyzet`;
+
+        if (notes.length === 0) {
+          notesList.innerHTML = '<div class="empty-state">Nincs megjeleníthető jegyzet.</div>';
+          return;
+        }
+
+        notesList.innerHTML = notes
+          .map((note) => {
+            const tags = (note.tags || [])
+              .map(
+                (t) =>
+                  `<span class="tag" onclick="filterByTag('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`
+              )
+              .join("");
+            const dateStr = note.created_at
+              ? new Date(note.created_at).toLocaleString("hu-HU", {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : "";
+
+            return `
+              <div class="note-item">
+                <div class="note-left">
+                  <div class="pdf-badge">PDF</div>
+                  <div class="note-info">
+                    <h3>${escapeHtml(note.title)}</h3>
+                    <div class="note-meta">
+                      <strong>${escapeHtml(note.subject)}</strong>
+                      <span class="semester-chip">${escapeHtml(note.semester)}</span>
+                      ${dateStr ? `<span>${dateStr}</span>` : ""}
+                    </div>
+                    <div class="tags">${tags}</div>
+                  </div>
+                </div>
+                <div class="note-actions">
+                  <button type="button" class="btn-open" onclick="downloadNote('${escapeHtml(note.id)}')">
+                    Megnyitás
+                  </button>
+                  <button type="button" class="btn-danger" onclick="deleteNote('${escapeHtml(note.id)}')" title="Jegyzet törlése">
+                    Törlés
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        notesList.innerHTML = `<div class="empty-state" style="color: var(--danger);">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function downloadNote(noteId) {
+      try {
+        const res = await fetch(`${API_BASE}/notes/${encodeURIComponent(noteId)}/download`);
+        if (!res.ok) throw new Error("Nem sikerült letöltési linket generálni.");
+        const data = await res.json();
+        window.open(data.download_url, "_blank");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteNote(noteId) {
+      if (!confirm("Biztosan törölni szeretnéd ezt a jegyzetet? A PDF fájl is véglegesen törlődik.")) {
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/notes/${encodeURIComponent(noteId)}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || "Nem sikerült törölni a jegyzetet.");
+        }
+        showToast("A jegyzet törölve lett.", "success");
+        await loadNotes(searchInput.value.trim());
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const file = pdfInput.files[0];
+      if (!file || !file.name.toLowerCase().endsWith(".pdf")) {
+        showToast("Csak .pdf fájl tölthető fel.", "error");
+        return;
+      }
+
+      const title = document.getElementById("title").value.trim();
+      const subject = document.getElementById("subject").value.trim();
+      const semester = document.getElementById("semester").value.trim();
+      const tags = document
+        .getElementById("tags")
+        .value.split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      uploadBtn.disabled = true;
+      uploadBtn.querySelector("span").textContent = "Feltöltés folyamatban...";
+
+      try {
+        const metaRes = await fetch(`${API_BASE}/notes/upload-url`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, subject, semester, filename: file.name, tags }),
+        });
+
+        if (!metaRes.ok) {
+          const errData = await metaRes.json().catch(() => ({}));
+          throw new Error(errData.detail || "Hiba a feltöltési URL kérésekor.");
+        }
+
+        const { upload_url } = await metaRes.json();
+
+        const s3Res = await fetch(upload_url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/pdf" },
+          body: file,
+        });
+
+        if (!s3Res.ok) throw new Error(`S3 feltöltési hiba (HTTP ${s3Res.status}).`);
+
+        showToast("Sikeres feltöltés! A PDF bekerült az S3-ba.", "success");
+        uploadForm.reset();
+        document.getElementById("semester").value = semester;
+        updateFilePreview();
+        await loadNotes();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.querySelector("span").textContent = "Feltöltés S3-ba";
+      }
+    });
+
+    searchBtn.addEventListener("click", () => loadNotes(searchInput.value.trim()));
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadNotes(searchInput.value.trim());
+    });
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      loadNotes();
+    });
+
+    checkHealth();
+    loadNotes();
+  </script>
+</body>
+</html>

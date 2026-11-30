@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jegyzet-db
+    environment:
+      POSTGRES_DB: jegyzetek
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d jegyzetek"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: jegyzet-s3
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEFAULT_REGION=eu-north-1
+      - EXTRA_CORS_ALLOWED_ORIGINS=*
+    volumes:
+      - localstackdata:/var/lib/localstack
+
+  api:
+    build: ./backend
+    container_name: jegyzet-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://admin:adminpassword@db:5432/jegyzetek
+      - AWS_REGION=eu-north-1
+      - S3_BUCKET_NAME=jegyzetek
+      - S3_ENDPOINT_URL=http://localstack:4566
+      - S3_PUBLIC_ENDPOINT_URL=http://localhost:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    depends_on:
+      - db
+      - localstack
+
+  frontend:
+    build: ./frontend
+    container_name: jegyzet-frontend
+    ports:
+      - "5500:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  localstackdata:

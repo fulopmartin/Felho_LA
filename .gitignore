@@ -1,0 +1,31 @@
+# Python & virtuális környezet
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Környezeti változók és titkok
+.env
+.env.aws
+.env.local
+*.pem
+*.key
+
+# Lokális Docker / LocalStack / DB adatok
+localstack_data/
+pgdata/
+postgres_data/
+
+# IDE és szerkesztők
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS fájlok
+.DS_Store
+Thumbs.db
